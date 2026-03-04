@@ -1,0 +1,3109 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BDT Command Center — Escritório de Engenharia</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root,
+    [data-theme="dark"] {
+      --bg-deep: #07090f;
+      --bg-panel: #0c1017;
+      --bg-card: #10141c;
+      --bg-elevated: #151a24;
+      --border: #1e2736;
+      --accent: #00b4d8;
+      --accent-dim: #00b4d840;
+      --accent-rgb: 0, 180, 216;
+      --success: #00c896;
+      --warning: #f0a500;
+      --danger: #f25c54;
+      --purple: #7c5cff;
+      --orange: #ff8c42;
+      --text: #edf2f7;
+      --text-muted: #718096;
+      --text-dim: #4a5568;
+      --glass: rgba(12, 16, 23, 0.9);
+      --shadow-color: rgba(0, 0, 0, 0.5);
+      --glow-1: rgba(0, 180, 216, 0.08);
+      --glow-2: rgba(124, 92, 255, 0.05);
+    }
+
+    [data-theme="light"] {
+      --bg-deep: #f7f9fc;
+      --bg-panel: #ffffff;
+      --bg-card: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --border: #e2e8f0;
+      --accent: #0077b6;
+      --accent-dim: #0077b633;
+      --accent-rgb: 0, 119, 182;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --purple: #6d5cff;
+      --orange: #ea580c;
+      --text: #1a202c;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+      --glass: rgba(255, 255, 255, 0.95);
+      --shadow-color: rgba(0, 0, 0, 0.08);
+      --glow-1: rgba(0, 119, 182, 0.06);
+      --glow-2: rgba(109, 92, 255, 0.04);
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.4s ease, color 0.3s ease;
+    }
+
+    /* AMBIENT LIGHT BACKGROUND */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.6;
+      animation: ambientFloat 20s ease-in-out infinite;
+    }
+
+    .ambient-orb-1 {
+      width: 600px;
+      height: 600px;
+      background: var(--glow-1);
+      top: -200px;
+      right: -100px;
+    }
+
+    .ambient-orb-2 {
+      width: 500px;
+      height: 500px;
+      background: var(--glow-2);
+      bottom: -150px;
+      left: -100px;
+      animation-delay: -7s;
+      animation-duration: 25s;
+    }
+
+    .ambient-orb-3 {
+      width: 400px;
+      height: 400px;
+      background: var(--glow-1);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -12s;
+      animation-duration: 30s;
+      opacity: 0.3;
+    }
+
+    @keyframes ambientFloat {
+
+      0%,
+      100% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.5;
+      }
+
+      25% {
+        transform: translate(30px, -20px) scale(1.05);
+        opacity: 0.6;
+      }
+
+      50% {
+        transform: translate(-20px, 30px) scale(0.95);
+        opacity: 0.4;
+      }
+
+      75% {
+        transform: translate(-30px, -10px) scale(1.02);
+        opacity: 0.55;
+      }
+    }
+
+    .grid-pattern {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 80px 80px;
+      opacity: 0.3;
+      mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+    }
+
+    [data-theme="light"] .grid-pattern {
+      opacity: 0.15;
+    }
+
+    /* HEADER */
+    .command-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 68px;
+      background: var(--glass);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      box-shadow: 0 1px 20px var(--shadow-color);
+      transition: all 0.3s ease;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 4px 15px var(--accent-dim);
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column
+    }
+
+    .logo-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px
+    }
+
+    .logo-title span {
+      color: var(--accent)
+    }
+
+    .logo-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase
+    }
+
+    .status-live {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 32px;
+      padding: 6px 14px;
+      background: rgba(0, 200, 150, 0.1);
+      border: 1px solid rgba(0, 200, 150, 0.25);
+      border-radius: 50px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: statusPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes statusPulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1)
+      }
+
+      50% {
+        opacity: 0.6;
+        transform: scale(0.9)
+      }
+    }
+
+    .status-live span {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--success);
+      letter-spacing: 0.8px
+    }
+
+    .theme-toggle {
+      margin-left: 24px;
+      width: 52px;
+      height: 26px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      padding: 2px;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    .theme-toggle .toggle-ball {
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      border-radius: 50%;
+      transition: transform 0.3s cubic-bezier(0.68, -0.3, 0.32, 1.3);
+    }
+
+    [data-theme="light"] .theme-toggle .toggle-ball {
+      transform: translateX(26px);
+    }
+
+    .theme-toggle .icon-dark,
+    .theme-toggle .icon-light {
+      position: absolute;
+      font-size: 11px;
+      transition: opacity 0.3s
+    }
+
+    .theme-toggle .icon-dark {
+      left: 6px
+    }
+
+    .theme-toggle .icon-light {
+      right: 6px
+    }
+
+    [data-theme="dark"] .theme-toggle .icon-light {
+      opacity: 0.3
+    }
+
+    [data-theme="dark"] .theme-toggle .icon-dark {
+      opacity: 1
+    }
+
+    [data-theme="light"] .theme-toggle .icon-light {
+      opacity: 1
+    }
+
+    [data-theme="light"] .theme-toggle .icon-dark {
+      opacity: 0.3
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      margin-left: auto;
+      background: var(--bg-elevated);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .nav-tab {
+      padding: 9px 22px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+      background: var(--bg-card)
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 12px var(--accent-dim)
+    }
+
+    .nav-tab .icon {
+      font-size: 14px
+    }
+
+    .btn-action {
+      margin-left: 16px;
+      padding: 10px 24px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      font-family: 'Outfit', sans-serif;
+      box-shadow: 0 2px 15px var(--accent-dim);
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px var(--accent-dim)
+    }
+
+    .clock {
+      margin-left: 16px;
+      padding: 8px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      transition: all 0.3s ease;
+    }
+
+    /* MAIN */
+    .main-container {
+      position: relative;
+      z-index: 1;
+      padding: 92px 32px 32px;
+      max-width: 1560px;
+      margin: 0 auto
+    }
+
+    .view {
+      display: none;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: all 0.4s ease
+    }
+
+    .view.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+      animation: viewEnter 0.5s ease
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .command-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 24px
+    }
+
+    .command-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text)
+    }
+
+    .command-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 400
+    }
+
+    .date-display {
+      text-align: right
+    }
+
+    .date-display .day {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--accent)
+    }
+
+    .date-display .month {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      letter-spacing: 1.5px
+    }
+
+    /* KPI */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 24px
+    }
+
+    .kpi-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .kpi-box:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px var(--shadow-color);
+      border-color: var(--accent-dim)
+    }
+
+    .kpi-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--kpi-color), transparent)
+    }
+
+    .kpi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, rgba(var(--kpi-rgb), 0.15), rgba(var(--kpi-rgb), 0.05));
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-weight: 500;
+      letter-spacing: 1.2px;
+      text-transform: uppercase
+    }
+
+    .kpi-trend {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 12px
+    }
+
+    .kpi-trend.up {
+      background: rgba(0, 200, 150, 0.12);
+      color: var(--success)
+    }
+
+    .kpi-trend.down {
+      background: rgba(242, 92, 84, 0.12);
+      color: var(--danger)
+    }
+
+    /* SECTION */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .section-title::before {
+      content: '';
+      width: 3px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 2px
+    }
+
+    .section-count {
+      background: var(--bg-elevated);
+      padding: 5px 12px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      border: 1px solid var(--border)
+    }
+
+    /* TEAM GRID */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px
+    }
+
+    .member-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s ease
+    }
+
+    .member-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px var(--shadow-color);
+      border-color: var(--accent-dim)
+    }
+
+    .member-top {
+      padding: 20px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .member-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 4px 15px var(--accent-dim);
+    }
+
+    .member-info {
+      flex: 1
+    }
+
+    .member-name {
+      font-size: 15px;
+      font-weight: 600
+    }
+
+    .member-role {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px
+    }
+
+    .member-avg {
+      text-align: right
+    }
+
+    .member-avg-val {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .member-avg-label {
+      font-size: 9px;
+      color: var(--text-muted);
+      letter-spacing: 0.8px
+    }
+
+    .member-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border)
+    }
+
+    .stat-item {
+      padding: 12px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+      transition: background 0.2s
+    }
+
+    .stat-item:last-child {
+      border-right: none
+    }
+
+    .stat-item:hover {
+      background: var(--bg-elevated)
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 700
+    }
+
+    .stat-label {
+      font-size: 8px;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      margin-top: 2px
+    }
+
+    .member-activities {
+      padding: 14px;
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    /* ACTIVITY ITEM */
+    .activity-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .activity-item:hover {
+      border-color: var(--accent-dim);
+      background: var(--bg-card)
+    }
+
+    .activity-item.carryover {
+      border-left: 3px solid var(--orange)
+    }
+
+    .activity-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 8px
+    }
+
+    .activity-title {
+      font-size: 12px;
+      font-weight: 600;
+      flex: 1;
+      line-height: 1.4;
+      margin-right: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .activity-type-icon {
+      font-size: 14px;
+      flex-shrink: 0
+    }
+
+    .activity-badges {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.3px
+    }
+
+    .badge.carryover-badge {
+      background: rgba(255, 140, 66, 0.12);
+      color: var(--orange)
+    }
+
+    .badge.type-badge {
+      background: rgba(var(--accent-rgb), 0.12);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 3px
+    }
+
+    /* ANIMATED PROGRESS BAR */
+    .activity-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 8px;
+      position: relative;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1), background 0.4s ease;
+    }
+
+    .progress-fill.animated {
+      background-size: 30px 30px;
+      animation: progressPulse 2s ease-in-out infinite, progressStripes 1s linear infinite;
+    }
+
+    .progress-fill.animated::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: progressShimmer 2s ease-in-out infinite;
+    }
+
+    @keyframes progressPulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.85
+      }
+    }
+
+    @keyframes progressStripes {
+      0% {
+        background-position: 0 0
+      }
+
+      100% {
+        background-position: 30px 0
+      }
+    }
+
+    @keyframes progressShimmer {
+      0% {
+        transform: translateX(-100%)
+      }
+
+      100% {
+        transform: translateX(100%)
+      }
+    }
+
+    /* Progress colors with gradients */
+    .progress-fill.level-danger {
+      background: linear-gradient(90deg, #f25c54, #ff7b6b);
+      background-size: 100% 100%
+    }
+
+    .progress-fill.level-warning {
+      background: linear-gradient(90deg, #f0a500, #ffc942);
+      background-size: 100% 100%
+    }
+
+    .progress-fill.level-info {
+      background: linear-gradient(90deg, #00b4d8, #48cae4);
+      background-size: 100% 100%
+    }
+
+    .progress-fill.level-success {
+      background: linear-gradient(90deg, #00c896, #34d399);
+      background-size: 100% 100%
+    }
+
+    /* Animated stripes for in-progress */
+    .progress-fill.in-progress {
+      background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+    }
+
+    .progress-pct {
+      font-size: 11px;
+      font-weight: 600;
+      min-width: 32px;
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .activity-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border)
+    }
+
+    .meta-item {
+      font-size: 9px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 3px
+    }
+
+    .activity-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 4px
+    }
+
+    .btn-sm {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: none;
+      background: var(--bg-card);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      transition: all 0.2s;
+      color: var(--text-muted);
+    }
+
+    .btn-sm:hover {
+      background: var(--accent);
+      color: #fff
+    }
+
+    .btn-sm.danger:hover {
+      background: var(--danger)
+    }
+
+    .empty-activities {
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--text-muted)
+    }
+
+    .empty-activities .icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+      opacity: 0.4
+    }
+
+    .empty-activities p {
+      font-size: 11px
+    }
+
+    /* SUMMARY */
+    .summary-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px
+    }
+
+    .summary-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px
+    }
+
+    .summary-panel h3 {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted)
+    }
+
+    .summary-panel h3 .icon {
+      font-size: 16px
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      transition: all 0.2s
+    }
+
+    .rank-item:hover {
+      border-color: var(--accent-dim)
+    }
+
+    .rank-pos {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-elevated)
+    }
+
+    .rank-pos.gold {
+      background: linear-gradient(135deg, #ffd700, #ff9500);
+      color: #000
+    }
+
+    .rank-pos.silver {
+      background: linear-gradient(135deg, #c0c0c0, #888);
+      color: #000
+    }
+
+    .rank-pos.bronze {
+      background: linear-gradient(135deg, #cd7f32, #8b4513);
+      color: #fff
+    }
+
+    .rank-info {
+      flex: 1
+    }
+
+    .rank-name {
+      font-size: 13px;
+      font-weight: 600
+    }
+
+    .rank-stats {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px
+    }
+
+    .rank-pct {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .rank-bar {
+      width: 70px;
+      margin-left: 8px
+    }
+
+    .status-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .status-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0
+    }
+
+    .status-info {
+      flex: 1
+    }
+
+    .status-name {
+      font-size: 12px;
+      font-weight: 500
+    }
+
+    .status-count {
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .status-pct {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-left: 4px
+    }
+
+    .multi-bar {
+      height: 10px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      margin-top: 16px;
+      box-shadow: inset 0 1px 3px var(--shadow-color)
+    }
+
+    .multi-bar>div {
+      transition: flex 0.5s ease
+    }
+
+    /* ALERTS */
+    .alerts-panel {
+      background: linear-gradient(135deg, rgba(242, 92, 84, 0.08), rgba(242, 92, 84, 0.02));
+      border: 1px solid rgba(242, 92, 84, 0.2);
+      border-left: 3px solid var(--danger);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .alerts-panel h3 {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      color: var(--danger);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .alert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .alert-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px
+    }
+
+    .alert-item .badge {
+      flex-shrink: 0
+    }
+
+    .alert-title {
+      flex: 1;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .alert-member {
+      font-size: 10px;
+      color: var(--text-muted)
+    }
+
+    .alert-pct {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--danger)
+    }
+
+    /* CALENDAR */
+    .calendar-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border)
+    }
+
+    .calendar-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .calendar-nav button {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .calendar-nav button:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .calendar-month {
+      font-size: 20px;
+      font-weight: 700;
+      min-width: 180px;
+      text-align: center
+    }
+
+    .calendar-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .calendar-today {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .calendar-today:hover {
+      background: var(--accent);
+      color: #fff
+    }
+
+    .toggle-carryover {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--orange);
+      background: transparent;
+      color: var(--orange);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 11px;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .toggle-carryover:hover,
+    .toggle-carryover.active {
+      background: var(--orange);
+      color: #fff
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr)
+    }
+
+    .calendar-weekday {
+      padding: 14px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .calendar-day {
+      min-height: 110px;
+      padding: 10px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .calendar-day:nth-child(7n) {
+      border-right: none
+    }
+
+    .calendar-day:hover {
+      background: var(--bg-elevated)
+    }
+
+    .calendar-day.other-month {
+      background: var(--bg-deep);
+      opacity: 0.4
+    }
+
+    .calendar-day.today {
+      background: rgba(var(--accent-rgb), 0.06);
+      box-shadow: inset 0 0 0 2px var(--accent)
+    }
+
+    .calendar-day.selected {
+      background: rgba(var(--accent-rgb), 0.1)
+    }
+
+    .calendar-day.has-activities {
+      cursor: pointer
+    }
+
+    .calendar-day.has-activities:hover {
+      transform: scale(1.01);
+      z-index: 2;
+      box-shadow: 0 6px 20px var(--shadow-color)
+    }
+
+    .day-number {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .today .day-number {
+      width: 26px;
+      height: 26px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .day-indicators {
+      display: flex;
+      flex-direction: column;
+      gap: 3px
+    }
+
+    .day-indicator {
+      padding: 3px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+    }
+
+    .day-indicator:hover {
+      transform: translateX(2px)
+    }
+
+    .day-indicator.carryover {
+      border-left: 2px solid var(--orange);
+      opacity: 0.85
+    }
+
+    .day-indicator .type-icon {
+      font-size: 10px;
+      flex-shrink: 0
+    }
+
+    .day-indicator .days-badge {
+      position: absolute;
+      right: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--orange);
+      color: #fff;
+      font-size: 7px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    /* Calendar indicator animations */
+    .day-indicator.in-progress {
+      animation: indicatorPulse 2s ease-in-out infinite
+    }
+
+    @keyframes indicatorPulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 transparent
+      }
+
+      50% {
+        opacity: 0.9;
+        box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.3)
+      }
+    }
+
+    .day-count {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .day-carryover-count {
+      position: absolute;
+      top: 8px;
+      right: 32px;
+      padding: 2px 5px;
+      border-radius: 8px;
+      background: var(--orange);
+      color: #fff;
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    /* EXPANDED DAY */
+    .day-expanded {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      width: 90%;
+      max-width: 760px;
+      max-height: 88vh;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+    }
+
+    .day-expanded.open {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto
+    }
+
+    .day-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 299;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .day-overlay.open {
+      opacity: 1;
+      pointer-events: auto
+    }
+
+    .expanded-header {
+      padding: 24px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .expanded-date {
+      display: flex;
+      align-items: center;
+      gap: 16px
+    }
+
+    .expanded-day-num {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 6px 20px var(--accent-dim);
+    }
+
+    .expanded-day-info h2 {
+      font-size: 18px;
+      font-weight: 700
+    }
+
+    .expanded-day-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px
+    }
+
+    .expanded-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .expanded-close:hover {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger)
+    }
+
+    .expanded-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card)
+    }
+
+    .exp-tab {
+      flex: 1;
+      padding: 12px 18px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Outfit', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .exp-tab:hover {
+      color: var(--text);
+      background: var(--bg-elevated)
+    }
+
+    .exp-tab.active {
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+      background: var(--bg-elevated)
+    }
+
+    .expanded-summary {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-bottom: 1px solid var(--border)
+    }
+
+    .summary-stat {
+      padding: 14px;
+      text-align: center;
+      border-right: 1px solid var(--border)
+    }
+
+    .summary-stat:last-child {
+      border-right: none
+    }
+
+    .summary-stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .summary-stat-label {
+      font-size: 8px;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      margin-top: 3px
+    }
+
+    .expanded-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    .expanded-activity {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: all 0.2s ease
+    }
+
+    .expanded-activity:hover {
+      border-color: var(--accent-dim);
+      box-shadow: 0 6px 20px var(--shadow-color)
+    }
+
+    .expanded-activity.carryover {
+      border-left: 3px solid var(--orange)
+    }
+
+    .exp-act-header {
+      padding: 16px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .exp-act-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700
+    }
+
+    .exp-act-info {
+      flex: 1
+    }
+
+    .exp-act-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .exp-act-title .type-icon {
+      font-size: 16px
+    }
+
+    .exp-act-member {
+      font-size: 11px;
+      color: var(--text-muted)
+    }
+
+    .exp-act-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .exp-act-body {
+      padding: 16px
+    }
+
+    .exp-act-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px
+    }
+
+    .exp-act-row:last-child {
+      margin-bottom: 0
+    }
+
+    .exp-act-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      min-width: 110px
+    }
+
+    .exp-act-value {
+      font-size: 13px;
+      font-weight: 500;
+      flex: 1
+    }
+
+    .exp-act-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1
+    }
+
+    .exp-act-pct {
+      font-size: 16px;
+      font-weight: 700;
+      min-width: 45px;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .exp-act-timeline {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border)
+    }
+
+    .timeline-title {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-left: 18px
+    }
+
+    .timeline-list::before {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent), var(--purple), var(--orange));
+      border-radius: 2px
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 0;
+      position: relative
+    }
+
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2px solid var(--accent);
+      position: absolute;
+      left: -18px;
+      top: 10px;
+      z-index: 1
+    }
+
+    .timeline-dot.status-change {
+      border-color: var(--purple)
+    }
+
+    .timeline-dot.created {
+      border-color: var(--success)
+    }
+
+    .timeline-dot.carryover {
+      border-color: var(--orange)
+    }
+
+    .timeline-content {
+      flex: 1;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px
+    }
+
+    .timeline-date {
+      font-size: 9px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 3px
+    }
+
+    .timeline-text {
+      font-size: 11px;
+      font-weight: 500
+    }
+
+    .exp-act-desc {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border)
+    }
+
+    .exp-act-desc-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px
+    }
+
+    .exp-act-desc-text {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg-elevated);
+      padding: 12px;
+      border-radius: 8px
+    }
+
+    .exp-act-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border)
+    }
+
+    .exp-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 11px;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px
+    }
+
+    .exp-btn.primary {
+      background: var(--accent);
+      color: #fff
+    }
+
+    .exp-btn.primary:hover {
+      box-shadow: 0 4px 15px var(--accent-dim)
+    }
+
+    .exp-btn.danger {
+      background: rgba(242, 92, 84, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(242, 92, 84, 0.2)
+    }
+
+    .exp-btn.danger:hover {
+      background: var(--danger);
+      color: #fff
+    }
+
+    .no-activities {
+      text-align: center;
+      padding: 50px 30px
+    }
+
+    .no-activities .icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+      opacity: 0.3
+    }
+
+    .no-activities h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px
+    }
+
+    .no-activities p {
+      font-size: 12px;
+      color: var(--text-muted)
+    }
+
+    /* FILTER */
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      padding: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.2s ease
+    }
+
+    .filter-btn:hover {
+      border-color: var(--text-muted);
+      color: var(--text)
+    }
+
+    .filter-btn.active {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.1);
+      color: var(--accent)
+    }
+
+    .carryover-legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 11px
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px
+    }
+
+    .legend-dot.original {
+      background: var(--accent)
+    }
+
+    .legend-dot.carryover {
+      background: var(--orange)
+    }
+
+    /* MODAL */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease
+    }
+
+    .overlay.open {
+      display: flex;
+      opacity: 1
+    }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+      max-height: 88vh;
+      overflow-y: auto;
+      transform: scale(0.95);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)
+    }
+
+    .overlay.open .modal {
+      transform: scale(1)
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .modal-head h2 {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s
+    }
+
+    .modal-close:hover {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger)
+    }
+
+    .form-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px
+    }
+
+    .field label {
+      display: block;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      margin-bottom: 6px;
+      text-transform: uppercase
+    }
+
+    .field-row {
+      display: flex;
+      gap: 12px
+    }
+
+    .field-row .field {
+      flex: 1
+    }
+
+    .inp {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 12px 16px;
+      font-size: 13px;
+      outline: none;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.2s
+    }
+
+    .inp:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim)
+    }
+
+    .inp::placeholder {
+      color: var(--text-dim)
+    }
+
+    textarea.inp {
+      min-height: 70px;
+      resize: vertical
+    }
+
+    select.inp {
+      cursor: pointer
+    }
+
+    /* Activity Type Selector */
+    .type-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px
+    }
+
+    .type-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--bg-elevated);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .type-option:hover {
+      border-color: var(--accent-dim);
+      background: var(--bg-card)
+    }
+
+    .type-option.selected {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.1)
+    }
+
+    .type-option .type-icon {
+      font-size: 24px
+    }
+
+    .type-option .type-name {
+      font-size: 9px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-muted);
+      letter-spacing: 0.5px
+    }
+
+    .type-option.selected .type-name {
+      color: var(--accent)
+    }
+
+    .range-container {
+      padding: 8px 0
+    }
+
+    .range-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px
+    }
+
+    .range-label span {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.8px
+    }
+
+    .range-label .value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent)
+    }
+
+    input[type=range] {
+      width: 100%;
+      height: 6px;
+      border-radius: 8px;
+      -webkit-appearance: none;
+      background: var(--border);
+      cursor: pointer
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 2px 10px var(--accent-dim)
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border)
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 12px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.2s
+    }
+
+    .btn-cancel:hover {
+      border-color: var(--text-muted);
+      color: var(--text)
+    }
+
+    .btn-save {
+      flex: 2;
+      padding: 12px 0;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      font-family: 'Outfit', sans-serif;
+      box-shadow: 0 4px 15px var(--accent-dim);
+      transition: all 0.2s
+    }
+
+    .btn-save:hover {
+      box-shadow: 0 6px 20px var(--accent-dim)
+    }
+
+    /* DASHBOARD */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px
+    }
+
+    /* HISTORY */
+    .history-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 20px
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .history-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--orange);
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .history-stats {
+      display: flex;
+      gap: 16px
+    }
+
+    .history-stat {
+      text-align: center;
+      padding: 6px 14px;
+      background: var(--bg-elevated);
+      border-radius: 8px;
+      border: 1px solid var(--border)
+    }
+
+    .history-stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .history-stat-label {
+      font-size: 8px;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      margin-top: 2px
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 6px
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-dim)
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="ambient-bg">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-orb ambient-orb-3"></div>
+    <div class="grid-pattern"></div>
+  </div>
+
+  <header class="command-bar">
+    <div class="logo">
+      <div class="logo-icon">BDT</div>
+      <div class="logo-text">
+        <div class="logo-title"><span>Command</span> Center</div>
+        <div class="logo-sub">Escritório de Engenharia</div>
+      </div>
+    </div>
+    <div class="status-live">
+      <div class="status-dot"></div><span>SISTEMA ATIVO</span>
+    </div>
+    <div class="theme-toggle" onclick="toggleTheme()" title="Alternar tema">
+      <span class="icon-dark">🌙</span><span class="icon-light">☀️</span>
+      <div class="toggle-ball"></div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" id="nav-command" onclick="setView('command')"><span class="icon">⚡</span>
+        Command</button>
+      <button class="nav-tab" id="nav-calendar" onclick="setView('calendar')"><span class="icon">📅</span>
+        Calendário</button>
+      <button class="nav-tab" id="nav-dashboard" onclick="setView('dashboard')"><span class="icon">📊</span>
+        Dashboard</button>
+    </nav>
+    <button class="btn-action" onclick="openModal()"><span>➕</span> Nova Atividade</button>
+    <div class="clock" id="clock">00:00:00</div>
+  </header>
+
+  <main class="main-container">
+    <section class="view active" id="view-command">
+      <div class="command-header">
+        <div>
+          <h1 class="command-title">Central de Controle</h1>
+          <p class="command-subtitle">Visão unificada das atividades da equipe</p>
+        </div>
+        <div class="date-display">
+          <div class="day" id="dateDay">--</div>
+          <div class="month" id="dateMonth">---</div>
+        </div>
+      </div>
+      <div class="kpi-strip" id="kpiStrip"></div>
+      <div class="section-header">
+        <div class="section-title">Equipe de Engenharia</div>
+        <div class="section-count" id="teamCount">5 membros</div>
+      </div>
+      <div class="team-grid" id="teamGrid"></div>
+      <div class="summary-section">
+        <div class="section-header">
+          <div class="section-title">Resumo Operacional</div>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-panel">
+            <h3><span class="icon">🏆</span> Ranking de Desempenho</h3>
+            <div class="ranking-list" id="rankingList"></div>
+          </div>
+          <div class="summary-panel">
+            <h3><span class="icon">📈</span> Distribuição por Status</h3>
+            <div class="status-breakdown" id="statusBreakdown"></div>
+            <div class="multi-bar" id="multiBar"></div>
+          </div>
+        </div>
+      </div>
+      <div id="alertsPanel"></div>
+      <div class="history-panel" id="carryoverHistoryPanel" style="display:none">
+        <div class="history-header">
+          <div class="history-title">🔄 Atividades em Continuidade</div>
+          <div class="history-stats" id="carryoverStats"></div>
+        </div>
+        <div id="carryoverList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-calendar">
+      <div class="filter-bar" id="calendarFilter"></div>
+      <div class="carryover-legend">
+        <span style="font-weight:600">Legenda:</span>
+        <div class="legend-item">
+          <div class="legend-dot original"></div><span>Atividade do dia</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot carryover"></div><span>Continuidade</span>
+        </div>
+      </div>
+      <div class="calendar-container">
+        <div class="calendar-header">
+          <div class="calendar-nav">
+            <button onclick="changeMonth(-1)">◀</button>
+            <div class="calendar-month" id="calendarMonth">Janeiro 2025</div>
+            <button onclick="changeMonth(1)">▶</button>
+          </div>
+          <div class="calendar-controls">
+            <button class="toggle-carryover" id="toggleCarryover" onclick="toggleCarryoverView()">🔄
+              Continuidade</button>
+            <button class="calendar-today" onclick="goToToday()">📍 Hoje</button>
+          </div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-dashboard">
+      <div class="command-header">
+        <div>
+          <h1 class="command-title">Dashboard Analítico</h1>
+          <p class="command-subtitle">Métricas e indicadores de performance</p>
+        </div>
+      </div>
+      <div class="dash-grid" id="dashKpis"></div>
+      <div class="summary-section">
+        <div class="summary-grid">
+          <div class="summary-panel">
+            <h3><span class="icon">🏆</span> Ranking de Desempenho</h3>
+            <div class="ranking-list" id="dashRanking"></div>
+          </div>
+          <div class="summary-panel">
+            <h3><span class="icon">📈</span> Distribuição por Status</h3>
+            <div class="status-breakdown" id="dashStatus"></div>
+            <div class="multi-bar" id="dashMultiBar"></div>
+          </div>
+        </div>
+      </div>
+      <div id="dashAlerts"></div>
+    </section>
+  </main>
+
+  <div class="day-overlay" id="dayOverlay" onclick="closeDayPanel()"></div>
+  <div class="day-expanded" id="dayExpanded">
+    <div class="expanded-header">
+      <div class="expanded-date">
+        <div class="expanded-day-num" id="expDayNum">--</div>
+        <div class="expanded-day-info">
+          <h2 id="expDayTitle">---</h2>
+          <p id="expDaySubtitle">---</p>
+        </div>
+      </div>
+      <button class="expanded-close" onclick="closeDayPanel()">✕</button>
+    </div>
+    <div class="expanded-tabs">
+      <button class="exp-tab active" onclick="switchExpTab('all')" id="expTabAll">📋 Todas</button>
+      <button class="exp-tab" onclick="switchExpTab('original')" id="expTabOriginal">📌 Do Dia</button>
+      <button class="exp-tab" onclick="switchExpTab('carryover')" id="expTabCarryover">🔄 Continuidade</button>
+    </div>
+    <div class="expanded-summary" id="expSummary"></div>
+    <div class="expanded-content" id="expContent"></div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">➕ Nova Atividade</h2><button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="form-body">
+        <div class="field"><label>Tipo de Atividade</label>
+          <div class="type-selector" id="typeSelector"></div>
+        </div>
+        <div class="field"><label>Membro Responsável</label><select class="inp" id="fMember"></select></div>
+        <div class="field"><label>Título da Atividade</label><input class="inp" type="text" id="fTitle"
+            placeholder="Ex: Rompimento na Av. Principal"></div>
+        <div class="field"><label>Descrição (opcional)</label><textarea class="inp" id="fDesc"
+            placeholder="Detalhes adicionais..."></textarea></div>
+        <div class="field-row">
+          <div class="field"><label>Status</label><select class="inp" id="fStatus"></select></div>
+          <div class="field"><label>Prioridade</label><select class="inp" id="fPriority"></select></div>
+        </div>
+        <div class="field">
+          <div class="range-container">
+            <div class="range-label"><span>PROGRESSO</span><span class="value" id="rangeVal">0%</span></div>
+            <input type="range" min="0" max="100" value="0" id="fProgress"
+              oninput="document.getElementById('rangeVal').textContent=this.value+'%'">
+          </div>
+        </div>
+        <div class="field"><label>Data Planejada</label><input type="date" class="inp" id="fDate"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+        <button class="btn-save" onclick="saveActivity()">Salvar Atividade</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ═══════════════════════════════════════════════════════════════════════════════
+    // TIPOS DE ATIVIDADE - ENGENHARIA DE TELECOM
+    // ═══════════════════════════════════════════════════════════════════════════════
+    const ACTIVITY_TYPES = {
+      "rompimento": { icon: "🔴", name: "Rompimento", desc: "Rompimento de cabo" },
+      "instalacao": { icon: "🔌", name: "Instalação", desc: "Instalação de cliente" },
+      "manutencao": { icon: "🔧", name: "Manutenção", desc: "Manutenção preventiva/corretiva" },
+      "expansao": { icon: "📡", name: "Expansão", desc: "Expansão de rede" },
+      "obra": { icon: "🚧", name: "Obra", desc: "Obra civil/infraestrutura" },
+      "fusao": { icon: "💥", name: "Fusão", desc: "Fusão de fibra" },
+      "cto": { icon: "📦", name: "CTO", desc: "Caixa terminal óptica" },
+      "medicao": { icon: "📊", name: "Medição", desc: "Medição/OTDR" },
+      "lancamento": { icon: "🛤️", name: "Lançamento", desc: "Lançamento de cabo" },
+      "poste": { icon: "🏗️", name: "Poste", desc: "Instalação/reparo poste" },
+      "splitter": { icon: "🔀", name: "Splitter", desc: "Splitter/divisor" },
+      "documento": { icon: "📋", name: "Documento", desc: "Documentação técnica" },
+    };
+
+    // ═══════════════════════════════════════════════════════════════════════════════
+    // CONFIGURAÇÃO
+    // ═══════════════════════════════════════════════════════════════════════════════
+    const TEAM = ["Matheus Eduardo", "Anderson Noé", "Alex Alves", "George Gomes", "Marlon Brando"];
+
+    const STATUS = {
+      "Em Andamento": { color: "#00b4d8", bg: "rgba(0,180,216,0.12)", icon: "⚡", rgb: "0,180,216" },
+      "Concluído": { color: "#00c896", bg: "rgba(0,200,150,0.12)", icon: "✓", rgb: "0,200,150" },
+      "Pendente": { color: "#f0a500", bg: "rgba(240,165,0,0.12)", icon: "◷", rgb: "240,165,0" },
+      "Bloqueado": { color: "#f25c54", bg: "rgba(242,92,84,0.12)", icon: "✕", rgb: "242,92,84" },
+    };
+
+    const PRIORITY = {
+      "Alta": { color: "#f25c54", bg: "rgba(242,92,84,0.12)" },
+      "Média": { color: "#f0a500", bg: "rgba(240,165,0,0.12)" },
+      "Baixa": { color: "#00c896", bg: "rgba(0,200,150,0.12)" },
+    };
+
+    const WEEKDAYS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+    const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+    const STORAGE_KEY = "bdt_command_center_v7";
+    let acts = [];
+    let editId = null;
+    let filterM = "all";
+    let currentView = "command";
+    let currentMonth = new Date().getMonth();
+    let currentYear = new Date().getFullYear();
+    let selectedDate = null;
+    let showCarryover = true;
+    let expTabFilter = "all";
+    let selectedType = "manutencao";
+
+    // ═══════════════════════════════════════════════════════════════════════════════
+    // UTILITÁRIOS
+    // ═══════════════════════════════════════════════════════════════════════════════
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.setAttribute('data-theme', html.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+      localStorage.setItem('bdt_theme', html.getAttribute('data-theme'));
+    }
+    function loadTheme() { const s = localStorage.getItem('bdt_theme'); if (s) document.documentElement.setAttribute('data-theme', s); }
+
+    const uid = () => Math.random().toString(36).substr(2, 9);
+    const today = () => new Date().toISOString().split("T")[0];
+    const esc = s => s ? s.replace(/</g, "&lt;").replace(/>/g, "&gt;") : "";
+    const getInitials = name => name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+
+    async function load() {
+      try {
+        const response = await fetch('/api/activities');
+        if (response.ok) {
+          acts = await response.json();
+        } else {
+          console.error('Erro ao buscar dados:', await response.text());
+          acts = [];
+        }
+      }
+      catch (e) { console.error('Fallha na API:', e); acts = []; }
+      acts = acts.map(migrateActivity);
+      render();
+    }
+
+    function migrateActivity(act) {
+      if (!act.createdAt) act.createdAt = act.date + "T09:00:00";
+      if (!act.originalDate) act.originalDate = act.date;
+      if (!act.history) act.history = [{ date: act.createdAt, event: "created", detail: "Atividade criada" }];
+      if (!act.type) act.type = "manutencao";
+      return act;
+    }
+
+    function getProgressLevel(pct) {
+      if (pct >= 80) return "success";
+      if (pct >= 50) return "info";
+      if (pct >= 30) return "warning";
+      return "danger";
+    }
+
+    function getProgressColor(pct) {
+      if (pct >= 80) return "#00c896";
+      if (pct >= 50) return "#00b4d8";
+      if (pct >= 30) return "#f0a500";
+      return "#f25c54";
+    }
+
+    function progressBar(pct, status, large = false) {
+      const level = getProgressLevel(pct);
+      const isAnimated = status === "Em Andamento";
+      const h = large ? '8px' : '6px';
+      return `<div class="progress-bar" style="height:${h}">
+    <div class="progress-fill level-${level} ${isAnimated ? 'animated in-progress' : ''}" style="width:${pct}%"></div>
+  </div>`;
+    }
+
+    function badge(text, color, bg) { return `<span class="badge" style="color:${color};background:${bg}">${text}</span>`; }
+    function formatDate(dateStr) { const d = new Date(dateStr + "T12:00:00"); return `${d.getDate()} de ${MONTHS[d.getMonth()]} de ${d.getFullYear()}`; }
+    function formatDateTime(dtStr) { const d = new Date(dtStr); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+    function daysBetween(date1, date2) { return Math.floor(Math.abs(new Date(date2 + "T00:00:00") - new Date(date1 + "T00:00:00")) / (1000 * 60 * 60 * 24)); }
+    function updateClock() { const now = new Date(); document.getElementById("clock").textContent = now.toLocaleTimeString("pt-BR"); document.getElementById("dateDay").textContent = now.getDate(); document.getElementById("dateMonth").textContent = MONTHS[now.getMonth()].toUpperCase().slice(0, 3) + " " + now.getFullYear(); }
+    function getCarryoverDays(act) { if (act.status === "Concluído") return 0; const t = today(), o = act.originalDate || act.date; if (o >= t) return 0; return daysBetween(o, t); }
+    function getActivitiesForDate(dateStr, member = "all") {
+      const t = today(), result = [];
+      acts.forEach(act => {
+        if (member !== 'all' && act.member !== member) return;
+        const o = act.originalDate || act.date;
+        if (act.date === dateStr || o === dateStr) result.push({ ...act, isCarryover: false, carryoverDays: 0 });
+        else if (showCarryover && act.status !== "Concluído" && o < dateStr && dateStr <= t) result.push({ ...act, isCarryover: true, carryoverDays: daysBetween(o, dateStr) });
+      });
+      return result;
+    }
+    function getTypeIcon(type) { return ACTIVITY_TYPES[type]?.icon || "📋"; }
+    function getTypeName(type) { return ACTIVITY_TYPES[type]?.name || "Geral"; }
+
+    // ═══════════════════════════════════════════════════════════════════════════════
+    // NAVEGAÇÃO
+    // ═══════════════════════════════════════════════════════════════════════════════
+    function setView(v) {
+      currentView = v;
+      document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-tab").forEach(el => el.classList.remove("active"));
+      document.getElementById("view-" + v).classList.add("active");
+      document.getElementById("nav-" + v).classList.add("active");
+      render();
+    }
+    function render() { if (currentView === "command") renderCommand(); else if (currentView === "calendar") renderCalendar(); else if (currentView === "dashboard") renderDashboard(); }
+
+    // ═══════════════════════════════════════════════════════════════════════════════
+    // COMMAND CENTER
+    // ═══════════════════════════════════════════════════════════════════════════════
+    function renderCommand() {
+      const tot = acts.length;
+      const done = acts.filter(a => a.status === "Concluído").length;
+      const prog = acts.filter(a => a.status === "Em Andamento").length;
+      const carryoverActs = acts.filter(a => getCarryoverDays(a) > 0);
+      const avgCarryoverDays = carryoverActs.length ? Math.round(carryoverActs.reduce((s, a) => s + getCarryoverDays(a), 0) / carryoverActs.length) : 0;
+      const avg = tot ? Math.round(acts.reduce((s, a) => s + a.progress, 0) / tot) : 0;
+
+      const kpis = [
+        { icon: "📋", value: tot, label: "Total Atividades", color: "#00b4d8", rgb: "0,180,216", trend: null },
+        { icon: "✅", value: done, label: "Concluídas", color: "#00c896", rgb: "0,200,150", trend: tot ? Math.round(done / tot * 100) + "%" : "-" },
+        { icon: "⚡", value: prog, label: "Em Andamento", color: "#00b4d8", rgb: "0,180,216", trend: null },
+        { icon: "🔄", value: carryoverActs.length, label: "Em Continuidade", color: "#ff8c42", rgb: "255,140,66", trend: carryoverActs.length > 0 ? `~${avgCarryoverDays}d` : null },
+        { icon: "📈", value: avg + "%", label: "Progresso Médio", color: getProgressColor(avg), rgb: avg >= 70 ? "0,200,150" : "240,165,0", trend: null },
+      ];
+
+      document.getElementById("kpiStrip").innerHTML = kpis.map(k => `
+    <div class="kpi-box" style="--kpi-color:${k.color};--kpi-rgb:${k.rgb}">
+      <div class="kpi-icon">${k.icon}</div>
+      <div class="kpi-value" style="color:${k.color}">${k.value}</div>
+      <div class="kpi-label">${k.label}</div>
+      ${k.trend ? `<div class="kpi-trend ${k.label.includes('Continuidade') ? 'down' : 'up'}">${k.trend}</div>` : ''}
+    </div>
+  `).join("");
+
+      document.getElementById("teamCount").textContent = TEAM.length + " membros";
+
+      document.getElementById("teamGrid").innerHTML = TEAM.map(member => {
+        const mActs = acts.filter(a => a.member === member);
+        const mDone = mActs.filter(a => a.status === "Concluído").length;
+        const mProg = mActs.filter(a => a.status === "Em Andamento").length;
+        const mCarry = mActs.filter(a => getCarryoverDays(a) > 0).length;
+        const mAvg = mActs.length ? Math.round(mActs.reduce((s, a) => s + a.progress, 0) / mActs.length) : 0;
+
+        return `
+    <div class="member-card">
+      <div class="member-top">
+        <div class="member-avatar">${getInitials(member)}</div>
+        <div class="member-info"><div class="member-name">${member}</div><div class="member-role">Engenheiro</div></div>
+        <div class="member-avg"><div class="member-avg-val" style="color:${getProgressColor(mAvg)}">${mAvg}%</div><div class="member-avg-label">MÉDIA</div></div>
+      </div>
+      <div class="member-stats">
+        <div class="stat-item"><div class="stat-val" style="color:#00c896">${mDone}</div><div class="stat-label">CONCLUÍDAS</div></div>
+        <div class="stat-item"><div class="stat-val" style="color:#00b4d8">${mProg}</div><div class="stat-label">EM ANDAMENTO</div></div>
+        <div class="stat-item"><div class="stat-val" style="color:#ff8c42">${mCarry}</div><div class="stat-label">CONTINUIDADE</div></div>
+      </div>
+      <div class="member-activities">
+        ${mActs.length === 0 ? `<div class="empty-activities"><div class="icon">📭</div><p>Nenhuma atividade</p></div>` : mActs.slice(0, 5).map(act => {
+          const st = STATUS[act.status];
+          const pr = PRIORITY[act.priority];
+          const carryDays = getCarryoverDays(act);
+          const typeIcon = getTypeIcon(act.type);
+          return `
+          <div class="activity-item ${carryDays > 0 ? 'carryover' : ''}" onclick="openModal('${act.id}')">
+            <div class="activity-header">
+              <div class="activity-title"><span class="activity-type-icon">${typeIcon}</span>${esc(act.title)}</div>
+              <div class="activity-badges">
+                ${badge(st.icon + " " + act.status, st.color, st.bg)}
+                ${carryDays > 0 ? `<span class="badge carryover-badge">🔄 ${carryDays}d</span>` : ''}
+              </div>
+            </div>
+            <div class="activity-progress">
+              ${progressBar(act.progress, act.status)}
+              <span class="progress-pct" style="color:${getProgressColor(act.progress)}">${act.progress}%</span>
+            </div>
+            <div class="activity-meta">
+              <span class="meta-item">${typeIcon} ${getTypeName(act.type)}</span>
+              <span class="meta-item">📅 ${act.originalDate || act.date}</span>
+              <div class="activity-actions">
+                <button class="btn-sm" onclick="event.stopPropagation();openModal('${act.id}')">✏️</button>
+                <button class="btn-sm danger" onclick="event.stopPropagation();delAct('${act.id}')">🗑️</button>
+              </div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+      }).join("");
+
+      renderRanking("rankingList");
+      renderStatusBreakdown("statusBreakdown", "multiBar");
+      renderAlerts("alertsPanel");
+      renderCarryoverHistory();
+    }
+
+    function renderCarryoverHistory() {
+      const carryoverActs = acts.filter(a => getCarryoverDays(a) > 0).sort((a, b) => getCarryoverDays(b) - getCarryoverDays(a));
+      if (carryoverActs.length === 0) { document.getElementById("carryoverHistoryPanel").style.display = "none"; return; }
+      document.getElementById("carryoverHistoryPanel").style.display = "block";
+      const avgDays = Math.round(carryoverActs.reduce((s, a) => s + getCarryoverDays(a), 0) / carryoverActs.length);
+      const maxDays = Math.max(...carryoverActs.map(a => getCarryoverDays(a)));
+      document.getElementById("carryoverStats").innerHTML = `
+    <div class="history-stat"><div class="history-stat-val" style="color:#ff8c42">${carryoverActs.length}</div><div class="history-stat-label">ATIVIDADES</div></div>
+    <div class="history-stat"><div class="history-stat-val" style="color:#f0a500">${avgDays}d</div><div class="history-stat-label">MÉDIA</div></div>
+    <div class="history-stat"><div class="history-stat-val" style="color:#f25c54">${maxDays}d</div><div class="history-stat-label">MÁXIMO</div></div>
+  `;
+      document.getElementById("carryoverList").innerHTML = carryoverActs.slice(0, 5).map(act => {
+        const st = STATUS[act.status];
+        const days = getCarryoverDays(act);
+        const urgency = days > 7 ? "var(--danger)" : days > 3 ? "var(--warning)" : "var(--orange)";
+        return `<div class="alert-item" style="border-left:3px solid ${urgency}">${badge(st.icon + " " + act.status, st.color, st.bg)}<span class="alert-title">${getTypeIcon(act.type)} ${esc(act.title)}</span><span class="alert-member">${act.member.split(" ")[0]}</span><span class="alert-pct" style="color:${urgency}">🔄 ${days}d</span></div>`;
+      }).join("");
+    }
+
+    function renderRanking(containerId) {
+      const members = TEAM.map(m => {
+        const ma = acts.filter(a => a.member === m);
+        return { name: m, total: ma.length, avg: ma.length ? Math.round(ma.reduce((s, a) => s + a.progress, 0) / ma.length) : 0, done: ma.filter(a => a.status === "Concluído").length };
+      }).sort((a, b) => b.avg - a.avg);
+      document.getElementById(containerId).innerHTML = members.map((m, i) => `
+    <div class="rank-item">
+      <div class="rank-pos ${['gold', 'silver', 'bronze'][i] || ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)}</div>
+      <div class="rank-info"><div class="rank-name">${m.name}</div><div class="rank-stats">${m.total} atividades · ${m.done} concluídas</div></div>
+      <div class="rank-pct" style="color:${getProgressColor(m.avg)}">${m.avg}%</div>
+      <div class="rank-bar">${progressBar(m.avg, "Concluído")}</div>
+    </div>
+  `).join("");
+    }
+
+    function renderStatusBreakdown(containerId, barId) {
+      const tot = acts.length || 1;
+      const statusData = Object.keys(STATUS).map(s => ({ name: s, count: acts.filter(a => a.status === s).length, ...STATUS[s] }));
+      document.getElementById(containerId).innerHTML = statusData.map(s => `
+    <div class="status-row">
+      <div class="status-indicator" style="background:${s.color}"></div>
+      <div class="status-info"><div class="status-name">${s.icon} ${s.name}</div></div>
+      <div class="status-count">${s.count}<span class="status-pct">(${Math.round(s.count / tot * 100)}%)</span></div>
+    </div>
+  `).join("");
+      document.getElementById(barId).innerHTML = statusData.filter(s => s.count > 0).map(s => `<div style="flex:${s.count};background:${s.color}"></div>`).join("");
+    }
+
+    function renderAlerts(containerId) {
+      const alerts = acts.filter(a => a.priority === "Alta" && a.status !== "Concluído");
+      if (alerts.length === 0) { document.getElementById(containerId).innerHTML = ""; return; }
+      document.getElementById(containerId).innerHTML = `
+    <div class="alerts-panel">
+      <h3>🚨 ATENÇÃO — ${alerts.length} ALTA PRIORIDADE</h3>
+      <div class="alert-list">
+        ${alerts.map(act => {
+        const st = STATUS[act.status];
+        const days = getCarryoverDays(act);
+        return `<div class="alert-item">${badge(st.icon + " " + act.status, st.color, st.bg)}<span class="alert-title">${getTypeIcon(act.type)} ${esc(act.title)}</span><span class="alert-member">${act.member.split(" ")[0]}</span>${days > 0 ? `<span style="color:var(--orange);font-size:10px;font-weight:600">🔄 ${days}d</span>` : ''}<span class="alert-pct">${act.progress}%</span></div>`;
+      }).join("")}
+      </div>
+    </div>
+  `;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════════
+    // CALENDAR
+    // ═══════════════════════════════════════════════════════════════════════════════
+    function toggleCarryoverView() { showCarryover = !showCarryover; const btn = document.getElementById("toggleCarryover"); btn.classList.toggle("active", showCarryover); btn.innerHTML = showCarryover ? "🔄 Ativo" : "🔄 Continuidade"; renderCalendar(); }
+
+    function renderCalendar() {
+      document.getElementById("calendarFilter").innerHTML = `
+    <button class="filter-btn ${filterM === 'all' ? 'active' : ''}" onclick="setCalendarFilter('all')">👥 Todos</button>
+    ${TEAM.map(m => `<button class="filter-btn ${filterM === m ? 'active' : ''}" onclick="setCalendarFilter('${m}')">${m.split(" ")[0]}</button>`).join("")}
+  `;
+      document.getElementById("calendarMonth").textContent = `${MONTHS[currentMonth]} ${currentYear}`;
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const daysInPrevMonth = new Date(currentYear, currentMonth, 0).getDate();
+      const todayStr = today();
+
+      let html = `<div class="calendar-weekday">Dom</div><div class="calendar-weekday">Seg</div><div class="calendar-weekday">Ter</div><div class="calendar-weekday">Qua</div><div class="calendar-weekday">Qui</div><div class="calendar-weekday">Sex</div><div class="calendar-weekday">Sáb</div>`;
+      for (let i = firstDay - 1; i >= 0; i--) html += `<div class="calendar-day other-month"><span class="day-number">${daysInPrevMonth - i}</span></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayActs = getActivitiesForDate(dateStr, filterM);
+        const originalActs = dayActs.filter(a => !a.isCarryover);
+        const carryoverActs = dayActs.filter(a => a.isCarryover);
+        const isToday = dateStr === todayStr;
+        const hasActs = dayActs.length > 0;
+        let classes = "calendar-day";
+        if (isToday) classes += " today";
+        if (dateStr === selectedDate) classes += " selected";
+        if (hasActs) classes += " has-activities";
+
+        html += `
+      <div class="${classes}" onclick="${hasActs ? `openDayPanel('${dateStr}')` : ''}">
+        <span class="day-number">${day}</span>
+        ${originalActs.length > 0 ? `<div class="day-count">${originalActs.length}</div>` : ''}
+        ${carryoverActs.length > 0 ? `<div class="day-carryover-count">🔄${carryoverActs.length}</div>` : ''}
+        <div class="day-indicators">
+          ${dayActs.slice(0, 3).map(act => {
+          const st = STATUS[act.status];
+          const isInProgress = act.status === "Em Andamento";
+          return `<div class="day-indicator ${act.isCarryover ? 'carryover' : ''} ${isInProgress ? 'in-progress' : ''}" style="background:${st.bg};color:${st.color}">
+              <span class="type-icon">${getTypeIcon(act.type)}</span>
+              ${esc(act.title.slice(0, 14))}${act.title.length > 14 ? '…' : ''}
+              ${act.isCarryover ? `<span class="days-badge">${act.carryoverDays}d</span>` : ''}
+            </div>`;
+        }).join("")}
+        </div>
+      </div>`;
+      }
+
+      const totalCells = firstDay + daysInMonth;
+      const remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+      for (let i = 1; i <= remaining; i++) html += `<div class="calendar-day other-month"><span class="day-number">${i}</span></div>`;
+
+      document.getElementById("calendarGrid").innerHTML = html;
+      const btn = document.getElementById("toggleCarryover");
+      btn.classList.toggle("active", showCarryover);
+      btn.innerHTML = showCarryover ? "🔄 Ativo" : "🔄 Continuidade";
+    }
+
+    function setCalendarFilter(m) { filterM = m; renderCalendar(); }
+    function changeMonth(delta) { currentMonth += delta; if (currentMonth < 0) { currentMonth = 11; currentYear--; } else if (currentMonth > 11) { currentMonth = 0; currentYear++; } renderCalendar(); }
+    function goToToday() { currentMonth = new Date().getMonth(); currentYear = new Date().getFullYear(); renderCalendar(); }
+    function switchExpTab(tab) { expTabFilter = tab; document.querySelectorAll(".exp-tab").forEach(t => t.classList.remove("active")); document.getElementById("expTab" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add("active"); if (selectedDate) openDayPanel(selectedDate); }
+
+    function openDayPanel(dateStr) {
+      selectedDate = dateStr;
+      const d = new Date(dateStr + "T12:00:00");
+      let dayActs = getActivitiesForDate(dateStr, filterM);
+      if (expTabFilter === "original") dayActs = dayActs.filter(a => !a.isCarryover);
+      else if (expTabFilter === "carryover") dayActs = dayActs.filter(a => a.isCarryover);
+
+      document.getElementById("expDayNum").textContent = d.getDate();
+      document.getElementById("expDayTitle").textContent = WEEKDAYS[d.getDay()];
+      document.getElementById("expDaySubtitle").textContent = formatDate(dateStr);
+
+      const allActs = getActivitiesForDate(dateStr, filterM);
+      const done = allActs.filter(a => a.status === "Concluído").length;
+      const prog = allActs.filter(a => a.status === "Em Andamento").length;
+      const pend = allActs.filter(a => a.status === "Pendente").length;
+      const blk = allActs.filter(a => a.status === "Bloqueado").length;
+      const carry = allActs.filter(a => a.isCarryover).length;
+
+      document.getElementById("expSummary").innerHTML = `
+    <div class="summary-stat"><div class="summary-stat-val" style="color:#00b4d8">${allActs.length}</div><div class="summary-stat-label">TOTAL</div></div>
+    <div class="summary-stat"><div class="summary-stat-val" style="color:#00c896">${done}</div><div class="summary-stat-label">CONCLUÍDAS</div></div>
+    <div class="summary-stat"><div class="summary-stat-val" style="color:#00b4d8">${prog}</div><div class="summary-stat-label">ANDAMENTO</div></div>
+    <div class="summary-stat"><div class="summary-stat-val" style="color:#f25c54">${blk + pend}</div><div class="summary-stat-label">PEND./BLOQ.</div></div>
+    <div class="summary-stat"><div class="summary-stat-val" style="color:#ff8c42">${carry}</div><div class="summary-stat-label">CONTINUIDADE</div></div>
+  `;
+      document.getElementById("expTabAll").innerHTML = `📋 Todas (${allActs.length})`;
+      document.getElementById("expTabOriginal").innerHTML = `📌 Do Dia (${allActs.filter(a => !a.isCarryover).length})`;
+      document.getElementById("expTabCarryover").innerHTML = `🔄 Continuidade (${carry})`;
+
+      if (dayActs.length === 0) {
+        document.getElementById("expContent").innerHTML = `<div class="no-activities"><div class="icon">📭</div><h4>Nenhuma atividade neste filtro</h4><p>Selecione outro filtro ou adicione uma nova atividade</p></div>`;
+      } else {
+        document.getElementById("expContent").innerHTML = dayActs.map(act => {
+          const st = STATUS[act.status];
+          const pr = PRIORITY[act.priority];
+          return `
+      <div class="expanded-activity ${act.isCarryover ? 'carryover' : ''}">
+        <div class="exp-act-header">
+          <div class="exp-act-avatar" style="background:${st.bg};color:${st.color}">${getInitials(act.member)}</div>
+          <div class="exp-act-info"><div class="exp-act-title"><span class="type-icon">${getTypeIcon(act.type)}</span>${esc(act.title)}</div><div class="exp-act-member">${act.member}</div></div>
+          <div class="exp-act-badges">
+            <span class="badge type-badge">${getTypeIcon(act.type)} ${getTypeName(act.type)}</span>
+            ${badge(st.icon + " " + act.status, st.color, st.bg)}
+            ${badge("● " + act.priority, pr.color, pr.bg)}
+            ${act.isCarryover ? `<span class="badge carryover-badge">🔄 ${act.carryoverDays}d</span>` : ''}
+          </div>
+        </div>
+        <div class="exp-act-body">
+          <div class="exp-act-row"><span class="exp-act-label">TIPO</span><span class="exp-act-value">${getTypeIcon(act.type)} ${getTypeName(act.type)} - ${ACTIVITY_TYPES[act.type]?.desc || ''}</span></div>
+          <div class="exp-act-row"><span class="exp-act-label">RESPONSÁVEL</span><span class="exp-act-value">${act.member}</span></div>
+          <div class="exp-act-row"><span class="exp-act-label">DATA ORIGINAL</span><span class="exp-act-value">${formatDate(act.originalDate || act.date)}</span></div>
+          ${act.isCarryover ? `<div class="exp-act-row"><span class="exp-act-label">EM CONTINUIDADE</span><span class="exp-act-value" style="color:var(--orange);font-weight:600">🔄 ${act.carryoverDays} dia(s)</span></div>` : ''}
+          <div class="exp-act-row"><span class="exp-act-label">STATUS</span><span class="exp-act-value" style="color:${st.color}">${st.icon} ${act.status}</span></div>
+          <div class="exp-act-row"><span class="exp-act-label">PROGRESSO</span><div class="exp-act-progress">${progressBar(act.progress, act.status, true)}<span class="exp-act-pct" style="color:${getProgressColor(act.progress)}">${act.progress}%</span></div></div>
+          ${act.description ? `<div class="exp-act-desc"><div class="exp-act-desc-label">DESCRIÇÃO</div><div class="exp-act-desc-text">${esc(act.description)}</div></div>` : ''}
+          <div class="exp-act-timeline">
+            <div class="timeline-title">📜 HISTÓRICO</div>
+            <div class="timeline-list">
+              ${(act.history || []).map(h => `<div class="timeline-item"><div class="timeline-dot ${h.event === 'created' ? 'created' : h.event === 'status_change' ? 'status-change' : ''}"></div><div class="timeline-content"><div class="timeline-date">${formatDateTime(h.date)}</div><div class="timeline-text">${esc(h.detail)}</div></div></div>`).join("")}
+              ${act.isCarryover ? `<div class="timeline-item"><div class="timeline-dot carryover"></div><div class="timeline-content"><div class="timeline-date">Atual</div><div class="timeline-text" style="color:var(--orange)">🔄 Em continuidade há ${act.carryoverDays} dia(s)</div></div></div>` : ''}
+            </div>
+          </div>
+          <div class="exp-act-actions">
+            <button class="exp-btn primary" onclick="closeDayPanel();openModal('${act.id}')">✏️ Editar</button>
+            <button class="exp-btn danger" onclick="delActFromPanel('${act.id}')">🗑️ Remover</button>
+          </div>
+        </div>
+      </div>`;
+        }).join("");
+      }
+
+      document.getElementById("dayOverlay").classList.add("open");
+      document.getElementById("dayExpanded").classList.add("open");
+      renderCalendar();
+    }
+
+    function closeDayPanel() { document.getElementById("dayOverlay").classList.remove("open"); document.getElementById("dayExpanded").classList.remove("open"); selectedDate = null; expTabFilter = "all"; document.querySelectorAll(".exp-tab").forEach(t => t.classList.remove("active")); document.getElementById("expTabAll").classList.add("active"); renderCalendar(); }
+    async function delActFromPanel(id) {
+      if (!confirm("Deseja remover esta atividade?")) return;
+      try {
+        const res = await fetch('/api/activities/' + id, { method: 'DELETE' });
+        if (res.ok) {
+          acts = acts.filter(a => a.id !== id);
+          const dayActs = getActivitiesForDate(selectedDate, filterM);
+          if (dayActs.length === 0) closeDayPanel(); else openDayPanel(selectedDate);
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════════
+    // DASHBOARD
+    // ═══════════════════════════════════════════════════════════════════════════════
+    function renderDashboard() {
+      const tot = acts.length;
+      const done = acts.filter(a => a.status === "Concluído").length;
+      const prog = acts.filter(a => a.status === "Em Andamento").length;
+      const blocked = acts.filter(a => a.status === "Bloqueado").length;
+      const pending = acts.filter(a => a.status === "Pendente").length;
+      const avg = tot ? Math.round(acts.reduce((s, a) => s + a.progress, 0) / tot) : 0;
+      const carryover = acts.filter(a => getCarryoverDays(a) > 0).length;
+
+      const kpis = [
+        { icon: "📋", value: tot, label: "Total", color: "#00b4d8", rgb: "0,180,216" },
+        { icon: "✅", value: done, label: "Concluídas", color: "#00c896", rgb: "0,200,150" },
+        { icon: "⚡", value: prog, label: "Em Andamento", color: "#00b4d8", rgb: "0,180,216" },
+        { icon: "◷", value: pending, label: "Pendentes", color: "#f0a500", rgb: "240,165,0" },
+        { icon: "🚫", value: blocked, label: "Bloqueadas", color: "#f25c54", rgb: "242,92,84" },
+        { icon: "🔄", value: carryover, label: "Continuidade", color: "#ff8c42", rgb: "255,140,66" },
+        { icon: "📈", value: avg + "%", label: "Progresso", color: getProgressColor(avg), rgb: avg >= 70 ? "0,200,150" : "240,165,0" },
+      ];
+
+      document.getElementById("dashKpis").innerHTML = kpis.map(k => `
+    <div class="kpi-box" style="--kpi-color:${k.color};--kpi-rgb:${k.rgb}">
+      <div class="kpi-icon">${k.icon}</div>
+      <div class="kpi-value" style="color:${k.color}">${k.value}</div>
+      <div class="kpi-label">${k.label}</div>
+    </div>
+  `).join("");
+
+      renderRanking("dashRanking");
+      renderStatusBreakdown("dashStatus", "dashMultiBar");
+      renderAlerts("dashAlerts");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════════
+    // MODAL
+    // ═══════════════════════════════════════════════════════════════════════════════
+    function selectType(type) {
+      selectedType = type;
+      document.querySelectorAll('.type-option').forEach(el => el.classList.remove('selected'));
+      document.querySelector(`[data-type="${type}"]`)?.classList.add('selected');
+    }
+
+    function renderTypeSelector() {
+      document.getElementById("typeSelector").innerHTML = Object.entries(ACTIVITY_TYPES).map(([key, val]) => `
+    <div class="type-option ${selectedType === key ? 'selected' : ''}" data-type="${key}" onclick="selectType('${key}')">
+      <span class="type-icon">${val.icon}</span>
+      <span class="type-name">${val.name}</span>
+    </div>
+  `).join("");
+    }
+
+    function openModal(id) {
+      editId = id || null;
+      const act = id ? acts.find(a => a.id === id) : null;
+      selectedType = act?.type || "manutencao";
+
+      document.getElementById("modalTitle").textContent = act ? "✏️ Editar Atividade" : "➕ Nova Atividade";
+      renderTypeSelector();
+      document.getElementById("fMember").value = act?.member || TEAM[0];
+      document.getElementById("fTitle").value = act?.title || "";
+      document.getElementById("fDesc").value = act?.description || "";
+      document.getElementById("fStatus").value = act?.status || "Em Andamento";
+      document.getElementById("fPriority").value = act?.priority || "Média";
+      document.getElementById("fProgress").value = act?.progress || 0;
+      document.getElementById("rangeVal").textContent = (act?.progress || 0) + "%";
+      document.getElementById("fDate").value = act?.originalDate || act?.date || selectedDate || today();
+      document.getElementById("overlay").classList.add("open");
+    }
+
+    function closeModal() { document.getElementById("overlay").classList.remove("open"); editId = null; }
+
+    async function saveActivity() {
+      const title = document.getElementById("fTitle").value.trim();
+      if (!title) { document.getElementById("fTitle").style.borderColor = "#f25c54"; return; }
+      document.getElementById("fTitle").style.borderColor = "";
+
+      const newStatus = document.getElementById("fStatus").value;
+      const newProgress = Number(document.getElementById("fProgress").value);
+      const newDate = document.getElementById("fDate").value;
+      const now = new Date().toISOString();
+      let actObj = null;
+
+      if (editId) {
+        const oldAct = acts.find(a => a.id === editId);
+        const changes = [];
+        if (oldAct.status !== newStatus) changes.push({ date: now, event: "status_change", detail: `Status: ${oldAct.status} → ${newStatus}` });
+        if (oldAct.progress !== newProgress) changes.push({ date: now, event: "progress_change", detail: `Progresso: ${oldAct.progress}% → ${newProgress}%` });
+        if (oldAct.type !== selectedType) changes.push({ date: now, event: "type_change", detail: `Tipo: ${getTypeName(oldAct.type)} → ${getTypeName(selectedType)}` });
+
+        actObj = {
+          id: editId, member: document.getElementById("fMember").value, title, type: selectedType,
+          description: document.getElementById("fDesc").value.trim(), status: newStatus,
+          priority: document.getElementById("fPriority").value, progress: newProgress,
+          date: newDate, originalDate: oldAct.originalDate || oldAct.date, createdAt: oldAct.createdAt,
+          history: [...(oldAct.history || []), ...changes]
+        };
+        if (newStatus === "Concluído" && oldAct.status !== "Concluído") actObj.history.push({ date: now, event: "completed", detail: "✓ Atividade concluída" });
+      } else {
+        actObj = {
+          id: uid(), member: document.getElementById("fMember").value, title, type: selectedType,
+          description: document.getElementById("fDesc").value.trim(), status: newStatus,
+          priority: document.getElementById("fPriority").value, progress: newProgress,
+          date: newDate, originalDate: newDate, createdAt: now,
+          history: [{ date: now, event: "created", detail: `Atividade criada - ${getTypeIcon(selectedType)} ${getTypeName(selectedType)}` }]
+        };
+      }
+
+      try {
+        const res = await fetch('/api/activities' + (editId ? '/' + editId : ''), {
+          method: editId ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(actObj)
+        });
+        if (res.ok) {
+          if (editId) acts = acts.map(a => a.id === editId ? actObj : a);
+          else acts.push(actObj);
+          closeModal(); render();
+        }
+      } catch (e) { console.error('Erro de gravação:', e); }
+    }
+
+    async function delAct(id) {
+      if (!confirm("Deseja remover esta atividade?")) return;
+      try {
+        const res = await fetch('/api/activities/' + id, { method: 'DELETE' });
+        if (res.ok) { acts = acts.filter(a => a.id !== id); render(); }
+      } catch (e) { console.error(e); }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════════
+    // INICIALIZAÇÃO
+    // ═══════════════════════════════════════════════════════════════════════════════
+    (function init() {
+      loadTheme();
+      const fm = document.getElementById("fMember"); TEAM.forEach(m => { const o = document.createElement("option"); o.textContent = m; fm.appendChild(o); });
+      const fs = document.getElementById("fStatus"); Object.keys(STATUS).forEach(s => { const o = document.createElement("option"); o.textContent = s; fs.appendChild(o); });
+      const fp = document.getElementById("fPriority"); Object.keys(PRIORITY).forEach(p => { const o = document.createElement("option"); o.textContent = p; fp.appendChild(o); });
+      document.getElementById("overlay").addEventListener("click", function (e) { if (e.target === this) closeModal(); });
+      updateClock(); setInterval(updateClock, 1000);
+      load(); // Agora é fetch, o render se mudou para dentro do load
+    })();
+  </script>
+</body>
+
+</html>
